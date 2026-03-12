@@ -300,7 +300,7 @@ elif pagina == "📊 Ventas e Ingresos":
                 delta=f"{ventas_mes - ventas_ant:+d} vs mes anterior")
     col2.metric("Ingresos este mes", f"${ingresos_mes:,.0f}",
                 delta=f"${ingresos_mes - ingresos_ant:+,.0f} vs mes anterior")
-    col3.metric("Ticket promedio", f"${ingresos_mes/ventas_mes:,.0f}" if ventas_mes > 0 else "$0")
+    col3.metric("Precio promedio de venta", f"${ingresos_mes/ventas_mes:,.0f}" if ventas_mes > 0 else "$0")
 
     st.divider()
 
