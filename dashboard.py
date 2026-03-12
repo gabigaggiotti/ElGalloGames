@@ -7,11 +7,11 @@ from datetime import date
 # CONFIGURACIÓN
 # ============================================================
 DB_CONFIG = {
-    "host": "aws-0-us-west-2.pooler.supabase.com",
-    "port": 5432,
-    "dbname": "postgres",
-    "user": "postgres.ndpenxkoutusslmrzdyn",
-    "password": "Cagadaman12345"
+    "host": st.secrets["DB_HOST"],
+    "port": st.secrets["DB_PORT"],
+    "dbname": st.secrets["DB_NAME"],
+    "user": st.secrets["DB_USER"],
+    "password": st.secrets["DB_PASS"]
 }
 
 st.set_page_config(page_title="ElGalloGames", page_icon="🐓", layout="wide")
