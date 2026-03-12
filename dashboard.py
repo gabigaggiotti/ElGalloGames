@@ -1,6 +1,8 @@
 import streamlit as st
 import psycopg2
 import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
 from datetime import date
 
 # ============================================================
@@ -304,7 +306,14 @@ elif pagina == "📊 Ventas e Ingresos":
 
     # Ventas por mes
     st.subheader("Ventas por mes")
-    ventas_mes_df = run_query("""
+
+    col_filtro1, col_filtro2 = st.columns(2)
+    with col_filtro1:
+        metrica = st.radio("Ver por", ["Ingresos ($)", "Cantidad de ventas"], horizontal=True)
+    with col_filtro2:
+        meses_mostrar = st.slider("Últimos N meses", min_value=3, max_value=36, value=12)
+
+    ventas_mes_df = run_query(f"""
         SELECT
             TO_CHAR(DATE_TRUNC('month', fecha), 'Mon YYYY') AS mes,
             DATE_TRUNC('month', fecha) AS fecha_orden,
@@ -313,11 +322,37 @@ elif pagina == "📊 Ventas e Ingresos":
         FROM ventas
         GROUP BY DATE_TRUNC('month', fecha)
         ORDER BY fecha_orden DESC
-        LIMIT 12
+        LIMIT {meses_mostrar}
     """)
     ventas_mes_df = ventas_mes_df.sort_values('fecha_orden')
+    ventas_mes_df['mes'] = pd.to_datetime(ventas_mes_df['fecha_orden']).dt.strftime('%b %Y')
 
-    st.bar_chart(ventas_mes_df.set_index('mes')['ingresos'])
+    y_col = 'ingresos' if metrica == "Ingresos ($)" else 'cantidad'
+    y_label = "Ingresos ($)" if metrica == "Ingresos ($)" else "Cantidad de ventas"
+
+    fig = px.bar(
+        ventas_mes_df,
+        x='mes',
+        y=y_col,
+        text=y_col,
+        labels={'mes': 'Mes', y_col: y_label},
+        color=y_col,
+        color_continuous_scale='Blues',
+    )
+    fig.update_traces(
+        texttemplate='$%{text:,.0f}' if metrica == "Ingresos ($)" else '%{text}',
+        textposition='outside'
+    )
+    fig.update_layout(
+        xaxis_title="",
+        yaxis_title=y_label,
+        coloraxis_showscale=False,
+        plot_bgcolor='rgba(0,0,0,0)',
+        height=400,
+        margin=dict(t=20, b=20)
+    )
+    fig.update_xaxes(tickangle=-45)
+    st.plotly_chart(fig, use_container_width=True)
 
     col_a, col_b = st.columns(2)
 
